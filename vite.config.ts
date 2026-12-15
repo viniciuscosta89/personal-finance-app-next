@@ -78,6 +78,7 @@ export default defineConfig({
       '.next/**',
       'node_modules/**',
       'pnpm-lock.yaml',
+      'plans/**',
       'playwright-report/**',
       'test-results/**',
       'blob-report/**',

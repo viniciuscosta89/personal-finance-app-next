@@ -23,7 +23,7 @@ const Input = ({
   return (
     <FormItem className="flex flex-col gap-2">
       {label ? (
-        <FormLabel htmlFor={id} className="font-bold text-grey-500 text-size-5">
+        <FormLabel htmlFor={id} className="text-size-5 font-bold text-grey-500">
           {label}
         </FormLabel>
       ) : null}
@@ -51,7 +51,7 @@ const Input = ({
       </FormControl>
 
       {helperText ? (
-        <small className="self-end font-normal text-grey-500 text-size-5">
+        <small className="self-end text-size-5 font-normal text-grey-500">
           {helperText}
         </small>
       ) : null}

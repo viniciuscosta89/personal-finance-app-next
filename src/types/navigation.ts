@@ -1,4 +1,4 @@
-import type { Icon } from "@phosphor-icons/react/dist/lib/types";
+import type { Icon } from '@phosphor-icons/react/dist/lib/types';
 
 export interface NavItem {
   href: string;

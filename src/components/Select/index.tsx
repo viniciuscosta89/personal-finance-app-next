@@ -84,7 +84,7 @@ const Select = ({
 }: SelectProps) => {
   return (
     <FormItem>
-      <FormLabel htmlFor={id} className="font-bold text-grey-500 text-size-5">
+      <FormLabel htmlFor={id} className="text-size-5 font-bold text-grey-500">
         {label}
       </FormLabel>
 

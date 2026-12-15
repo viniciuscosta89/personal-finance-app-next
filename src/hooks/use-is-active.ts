@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
+import { usePathname } from 'next/navigation';
 
 export const useIsActive = (path: string): boolean => {
   const pathname = usePathname();

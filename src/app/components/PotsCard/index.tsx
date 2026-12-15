@@ -7,7 +7,7 @@ const PotsCard = () => {
   return (
     <div className="flex flex-col gap-5 rounded-lg bg-white px-5 py-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-grey-900 text-size-2">Pots</h2>
+        <h2 className="text-size-2 text-grey-900">Pots</h2>
         <Button asChild variant="tertiary">
           <Link href="/pots">
             <span>See Details</span>
@@ -20,8 +20,8 @@ const PotsCard = () => {
         <div className="flex items-center gap-4 rounded-lg bg-beige-100 p-4">
           <TipJarIcon width={40} height={40} className="text-green" />
           <div className="flex flex-col items-center gap-2">
-            <span className="text-grey-500 text-size-4">Total Saved</span>
-            <span className="text-grey-900 text-size-1">$850</span>
+            <span className="text-size-4 text-grey-500">Total Saved</span>
+            <span className="text-size-1 text-grey-900">$850</span>
           </div>
         </div>
 

@@ -16,7 +16,7 @@ const MobileMenuItem = ({ href, icon, label }: NavItem) => {
       <NavigationMenuLink asChild>
         <Link
           href={href}
-          className={`relative min-h-[65px] items-center justify-center gap-1 rounded-t-md rounded-b-none px-5 pt-2 text-grey-100 transition-all duration-300 ease-in-out after:absolute after:bottom-0 after:left-0 after:h-1 after:w-full after:transition after:duration-300 after:ease-in-out hover:text-grey-100 md:px-6 after:[*] ${
+          className={`after:[*] relative min-h-[65px] items-center justify-center gap-1 rounded-t-md rounded-b-none px-5 pt-2 text-grey-100 transition-all duration-300 ease-in-out after:absolute after:bottom-0 after:left-0 after:h-1 after:w-full after:transition after:duration-300 after:ease-in-out hover:text-grey-100 md:px-6 ${
             useIsActive(href)
               ? 'bg-white pb-3 text-grey-900 after:bg-green'
               : 'bg-transparent pb-2 text-grey-100'

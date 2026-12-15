@@ -4,32 +4,32 @@ import {
   HouseIcon,
   ReceiptIcon,
   TipJarIcon,
-} from "@phosphor-icons/react/ssr";
+} from '@phosphor-icons/react/ssr';
 
 export const NAVIGATION_ITEMS = [
   {
-    href: "/",
-    label: "Overview",
+    href: '/',
+    label: 'Overview',
     icon: HouseIcon,
   },
   {
-    href: "/transactions",
-    label: "Transactions",
+    href: '/transactions',
+    label: 'Transactions',
     icon: ArrowsDownUpIcon,
   },
   {
-    href: "/budgets",
-    label: "Budgets",
+    href: '/budgets',
+    label: 'Budgets',
     icon: ChartDonutIcon,
   },
   {
-    href: "/pots",
-    label: "Pots",
+    href: '/pots',
+    label: 'Pots',
     icon: TipJarIcon,
   },
   {
-    href: "/recurring-bills",
-    label: "Recurring Bills",
+    href: '/recurring-bills',
+    label: 'Recurring Bills',
     icon: ReceiptIcon,
   },
 ];

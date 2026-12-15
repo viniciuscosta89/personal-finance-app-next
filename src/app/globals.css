@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -173,19 +173,19 @@ body {
 
 @layer utilities {
   .group-data-\[collapsible\=icon\]\:p-2\!:is(
-      :where(.group)[data-collapsible="icon"] *
-    ) {
+    :where(.group)[data-collapsible='icon'] *
+  ) {
     @apply !px-8 !py-4;
   }
   .group-data-\[collapsible\=icon\]\:size-8\! {
-    &:is(:where(.group)[data-collapsible="icon"] *) {
+    &:is(:where(.group)[data-collapsible='icon'] *) {
       width: auto !important;
       height: auto !important;
     }
   }
 
   .\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-4 {
-    & svg:not([class*="size-"]) {
+    & svg:not([class*='size-']) {
       width: auto;
       height: auto;
     }
