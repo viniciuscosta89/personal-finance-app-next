@@ -1,0 +1,244 @@
+import { budgetId, potId } from '@/lib/data/normalize';
+import {
+  type FinanceData,
+  categorySchema,
+  themeSchema,
+} from '@/lib/data/schema';
+import { applyDelete, applyDeposit, applyWithdraw } from '@/lib/finance/pots';
+import type { ClientMutationBuilder } from 'react-fate';
+import { z } from 'zod';
+import type { schema } from './schema';
+
+/** Bump when the seed data changes so existing stores get re-seeded. */
+export const SEED_VERSION = 1;
+
+const FINANCE_ID = 'main';
+const BALANCE_ID = 'balance';
+const META_ID = 'meta';
+
+const cents = z.number().int('Amounts must be whole cents.');
+const positiveCents = cents.positive('Amount must be greater than zero.');
+const id = z.string().min(1);
+const name = z.string().trim().min(1, 'Name is required.').max(30);
+
+const budgetCreateInput = z.object({
+  category: categorySchema,
+  maximum: positiveCents,
+  theme: themeSchema,
+});
+const budgetUpdateInput = z.object({
+  id,
+  category: categorySchema.optional(),
+  maximum: positiveCents.optional(),
+  theme: themeSchema.optional(),
+});
+const potCreateInput = z.object({
+  name,
+  target: positiveCents,
+  theme: themeSchema,
+});
+const potUpdateInput = z.object({
+  id,
+  name: name.optional(),
+  target: positiveCents.optional(),
+  theme: themeSchema.optional(),
+});
+const byIdInput = z.object({ id });
+const moneyMoveInput = z.object({ id, amount: positiveCents });
+const seedInput = z.object({ data: z.custom<FinanceData>() });
+
+type Empty = Record<never, never>;
+type Builder = ClientMutationBuilder<Empty, Empty, typeof schema>;
+
+/**
+ * Client mutations. Every amount is integer cents. Inputs are validated with
+ * zod; invalid input or broken rules throw an `Error` with a clear message.
+ */
+export const defineMutations = (builder: Builder) => ({
+  'budget.create': builder.mutation('Budget', {
+    input: budgetCreateInput,
+    resolve: ({ input, store }) => {
+      const newId = budgetId(input.category);
+      if (store.has('Budget', newId)) {
+        throw new Error(`There is already a budget for ${input.category}.`);
+      }
+      const budget = store.create('Budget', { id: newId, ...input });
+      store.append('Finance', FINANCE_ID, 'budgets', newId);
+      return budget;
+    },
+  }),
+
+  'budget.update': builder.mutation('Budget', {
+    input: budgetUpdateInput,
+    resolve: ({ input: { id: budgetIdToUpdate, ...patch }, store }) => {
+      const current = store.get('Budget', budgetIdToUpdate, ['category']);
+      if (!current) {
+        throw new Error('Budget not found.');
+      }
+      if (patch.category && patch.category !== current.category) {
+        const finance = store.get('Finance', FINANCE_ID, ['budgets']);
+        const taken = (finance?.budgets ?? []).some((ref) => {
+          if (ref.id === budgetIdToUpdate) {
+            return false;
+          }
+          return (
+            store.get('Budget', ref.id, ['category'])?.category ===
+            patch.category
+          );
+        });
+        if (taken) {
+          throw new Error(`There is already a budget for ${patch.category}.`);
+        }
+      }
+      // The id stays the same even if the category changes: deterministic
+      // ids only matter at creation time.
+      return store.update('Budget', budgetIdToUpdate, patch);
+    },
+  }),
+
+  'budget.delete': builder.mutation('Budget', {
+    input: byIdInput,
+    resolve: ({ input, store }) => {
+      if (!store.has('Budget', input.id)) {
+        throw new Error('Budget not found.');
+      }
+      store.remove('Finance', FINANCE_ID, 'budgets', input.id);
+      store.delete('Budget', input.id);
+      return { id: input.id };
+    },
+  }),
+
+  'pot.create': builder.mutation('Pot', {
+    input: potCreateInput,
+    resolve: ({ input, store }) => {
+      const baseId = potId(input.name);
+      let newId = baseId;
+      for (let n = 2; store.has('Pot', newId); n++) {
+        newId = `${baseId}-${n}`;
+      }
+      const pot = store.create('Pot', { id: newId, ...input, total: 0 });
+      store.append('Finance', FINANCE_ID, 'pots', newId);
+      return pot;
+    },
+  }),
+
+  'pot.update': builder.mutation('Pot', {
+    input: potUpdateInput,
+    resolve: ({ input: { id: potIdToUpdate, ...patch }, store }) => {
+      if (!store.has('Pot', potIdToUpdate)) {
+        throw new Error('Pot not found.');
+      }
+      return store.update('Pot', potIdToUpdate, patch);
+    },
+  }),
+
+  'pot.delete': builder.mutation('Pot', {
+    input: byIdInput,
+    resolve: ({ input, store }) => {
+      const pot = store.get('Pot', input.id, ['total']);
+      if (!pot) {
+        throw new Error('Pot not found.');
+      }
+      const balance = store.get('Balance', BALANCE_ID, ['current']);
+      const next = applyDelete(
+        { total: pot.total ?? 0 },
+        { current: balance?.current ?? 0 },
+      );
+      store.patch('Balance', BALANCE_ID, next);
+      store.remove('Finance', FINANCE_ID, 'pots', input.id);
+      store.delete('Pot', input.id);
+      return { id: input.id };
+    },
+  }),
+
+  'pot.deposit': builder.mutation('Pot', {
+    input: moneyMoveInput,
+    resolve: ({ input, store }) => {
+      const pot = store.get('Pot', input.id, ['total']);
+      if (!pot) {
+        throw new Error('Pot not found.');
+      }
+      const balance = store.get('Balance', BALANCE_ID, ['current']);
+      const next = applyDeposit(
+        { total: pot.total ?? 0 },
+        { current: balance?.current ?? 0 },
+        input.amount,
+      );
+      store.patch('Balance', BALANCE_ID, { current: next.current });
+      return store.update('Pot', input.id, { total: next.total });
+    },
+  }),
+
+  'pot.withdraw': builder.mutation('Pot', {
+    input: moneyMoveInput,
+    resolve: ({ input, store }) => {
+      const pot = store.get('Pot', input.id, ['total']);
+      if (!pot) {
+        throw new Error('Pot not found.');
+      }
+      const balance = store.get('Balance', BALANCE_ID, ['current']);
+      const next = applyWithdraw(
+        { total: pot.total ?? 0 },
+        { current: balance?.current ?? 0 },
+        input.amount,
+      );
+      store.patch('Balance', BALANCE_ID, { current: next.current });
+      return store.update('Pot', input.id, { total: next.total });
+    },
+  }),
+
+  /**
+   * Writes the seed into the store. Records that already exist are left
+   * untouched, so running it twice never duplicates anything.
+   */
+  'app.seed': builder.mutation('Meta', {
+    input: seedInput,
+    resolve: ({ input: { data }, store }) => {
+      for (const transaction of data.transactions) {
+        if (!store.has('Transaction', transaction.id)) {
+          store.create('Transaction', transaction);
+        }
+      }
+      for (const budget of data.budgets) {
+        if (!store.has('Budget', budget.id)) {
+          store.create('Budget', budget);
+        }
+      }
+      for (const pot of data.pots) {
+        if (!store.has('Pot', pot.id)) {
+          store.create('Pot', pot);
+        }
+      }
+      store.append(
+        'Finance',
+        FINANCE_ID,
+        'transactions',
+        ...data.transactions.map((t) => t.id),
+      );
+      store.append(
+        'Finance',
+        FINANCE_ID,
+        'budgets',
+        ...data.budgets.map((b) => b.id),
+      );
+      store.append(
+        'Finance',
+        FINANCE_ID,
+        'pots',
+        ...data.pots.map((p) => p.id),
+      );
+
+      const meta = store.get('Meta', META_ID, ['seededAt']);
+      if (!meta?.seededAt) {
+        // Only the first seed sets the balance; later re-seeds (version bumps)
+        // must not undo deposits/withdrawals made by the user.
+        const { current, income, expenses } = data.balance;
+        store.patch('Balance', BALANCE_ID, { current, income, expenses });
+      }
+      return store.update('Meta', META_ID, {
+        seededAt: new Date().toISOString(),
+        version: SEED_VERSION,
+      });
+    },
+  }),
+});

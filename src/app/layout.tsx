@@ -1,5 +1,6 @@
 import MobileMenu from '@/components/MobileMenu';
 import Sidebar from '@/components/Sidebar';
+import FateProvider from '@/components/providers/FateProvider';
 import Transition from '@/components/Transition';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
@@ -39,7 +40,9 @@ export default async function RootLayout({
           <Sidebar />
 
           <main className="px-4 py-6 md:px-10 md:py-8">
-            <Transition>{children}</Transition>
+            <Transition>
+              <FateProvider>{children}</FateProvider>
+            </Transition>
           </main>
 
           <MobileMenu />

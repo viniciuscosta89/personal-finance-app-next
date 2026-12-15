@@ -15,6 +15,12 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.20
         version: 7.0.20(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+      '@nkzw/fate':
+        specifier: ^2.8.0
+        version: 2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2))
+      '@nkzw/fate-indexeddb':
+        specifier: ^2.8.0
+        version: 2.8.0(@nkzw/fate@2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2)))
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -63,6 +69,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      react-fate:
+        specifier: ^2.8.0
+        version: 2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-hook-form:
         specifier: ^7.93.0
         version: 7.93.0(@types/react@19.3.4)(react@19.3.1)
@@ -516,6 +525,33 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
+
+  '@nkzw/fate-indexeddb@2.8.0':
+    resolution: {integrity: sha512-yH+uFDFNpUiBArGwHtYRnnLX0m718eqMEizmQne8g6aK59gI0zRzi5OoajtLIGkhsYOb/b+h5Yl4LpxWXpyvFA==}
+    peerDependencies:
+      '@nkzw/fate': ^2.0.0
+
+  '@nkzw/fate@2.8.0':
+    resolution: {integrity: sha512-tGko9TMQ52gzhjI1pX0WdYJ3gqVxaL4vXll0Z3Sw6PeDn3yJ0VoHpV/XM611d/JuyOcbeofp25HMVEancfpvpQ==}
+    hasBin: true
+    peerDependencies:
+      '@trpc/client': ^11.6.0
+      '@trpc/server': ^11.6.0
+      drizzle-orm: ^0.45.0
+      graphql: ^16.0.0 || ^17.0.0
+      graphql-sse: ^2.6.0
+      vite: ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      '@trpc/server':
+        optional: true
+      drizzle-orm:
+        optional: true
+      graphql:
+        optional: true
+      graphql-sse:
+        optional: true
+      vite:
+        optional: true
 
   '@oxc-project/runtime@0.162.0':
     resolution: {integrity: sha512-o6+hnD1eCYuFzUm3I6gOKMgeodCgG3AbUm0I4DeK9XPZIlmKygDnw9M/1FBBKFoNmPrphUSxfcsSV6vg6XqcVw==}
@@ -1214,6 +1250,33 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
+  '@trpc/client@11.36.15':
+    resolution: {integrity: sha512-2vtexava9PsC7GM/G7QXjDeSFnOxTD+tzJ6oSPw96TKyoyatO6mkvRsvNkVWCvQwuTZt03CZUY1eDaokTga33A==}
+    peerDependencies:
+      '@trpc/server': 11.36.15
+      typescript: '>=5.7.2'
+
+  '@trpc/server@11.36.15':
+    resolution: {integrity: sha512-DVkajQXJurSAmRZvMHje2FdHR31y90S9agENaDf3LTJDvQR5l9c2wVn/66mL/VTUnmWzw8yVVi93cyPr87q9rA==}
+    peerDependencies:
+      '@types/aws-lambda': '*'
+      '@types/express': '*'
+      '@types/ws': '*'
+      fastify: '*'
+      next: '*'
+      typescript: '>=5.7.2'
+    peerDependenciesMeta:
+      '@types/aws-lambda':
+        optional: true
+      '@types/express':
+        optional: true
+      '@types/ws':
+        optional: true
+      fastify:
+        optional: true
+      next:
+        optional: true
+
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     resolution: {integrity: sha512-gJ/897Ua83wKmqt0Lw/z4H5rPG7UaxPUG5W8aeKj5cMjHZooBhCjF+16OxU8D+AdAsOOjeOpMZVTQF9PRfAMFA==}
     engines: {node: '>=16.20.0'}
@@ -1640,6 +1703,10 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
+  copy-anything@4.1.5:
+    resolution: {integrity: sha512-vePst2VLTSqPglW7Q98VwFpGiGpOHTyXIo81MO5VyLecA5zMbZw/P/V1vmwD1jksa2iJpn/YkDrJ3XhTfzUyhQ==}
+    engines: {node: '>=18'}
+
   css.escape@1.5.1:
     resolution: {integrity: sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg==}
 
@@ -1740,6 +1807,9 @@ packages:
   html-encoding-sniffer@7.0.0:
     resolution: {integrity: sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==}
     engines: {node: ^22.13.0 || >=24.0.0}
+
+  idb@8.0.4:
+    resolution: {integrity: sha512-jd0ITCrN+Zah4J7R/Z2jnR3W7A4BXDAjmo62MwWuSjxCiueUAf7X5rbodEdidWzeknwXHmLpdZkoiiCppNi30Q==}
 
   indent-string@4.0.0:
     resolution: {integrity: sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==}
@@ -1997,6 +2067,13 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
+  react-fate@2.8.0:
+    resolution: {integrity: sha512-cvDHWLexDommusMjHg2tgpCO3MqY4psXeG3KprSuHhLUyg4MrTYFKvk04MT83UgoHN1FOP04pYKHb7+YeHFkvg==}
+    hasBin: true
+    peerDependencies:
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
   react-hook-form@7.93.0:
     resolution: {integrity: sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA==}
     engines: {node: '>=18.0.0'}
@@ -2096,6 +2173,10 @@ packages:
         optional: true
       babel-plugin-macros:
         optional: true
+
+  superjson@2.2.7:
+    resolution: {integrity: sha512-QK/H+tosbovdRvIuGqcWn8g3IxPZY7B8ZPowCAmWsV8bPvCk+bGMlZt90C4AxZjnzMO2WBRDacr1+0i1AOy/5g==}
+    engines: {node: '>=16'}
 
   tailwind-merge@3.7.3:
     resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
@@ -2545,6 +2626,20 @@ snapshots:
 
   '@next/swc-win32-x64-msvc@16.5.2':
     optional: true
+
+  '@nkzw/fate-indexeddb@2.8.0(@nkzw/fate@2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2)))':
+    dependencies:
+      '@nkzw/fate': 2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2))
+      idb: 8.0.4
+
+  '@nkzw/fate@2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2))':
+    dependencies:
+      '@trpc/client': 11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2)
+      superjson: 2.2.7
+      zod: 4.6.7
+    optionalDependencies:
+      '@trpc/server': 11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)
+      vite: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2)'
 
   '@oxc-project/runtime@0.162.0': {}
 
@@ -3089,6 +3184,17 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
 
+  '@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2)':
+    dependencies:
+      '@trpc/server': 11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)
+      typescript: 7.0.2
+
+  '@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)':
+    dependencies:
+      typescript: 7.0.2
+    optionalDependencies:
+      next: 16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     optional: true
 
@@ -3369,6 +3475,8 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
+  copy-anything@4.1.5: {}
+
   css.escape@1.5.1: {}
 
   csstype@3.2.4: {}
@@ -3439,6 +3547,8 @@ snapshots:
       '@exodus/bytes': 1.16.0
     transitivePeerDependencies:
       - '@noble/hashes'
+
+  idb@8.0.4: {}
 
   indent-string@4.0.0: {}
 
@@ -3684,6 +3794,19 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
+  react-fate@2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      '@nkzw/fate': 2.8.0(@trpc/client@11.36.15(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.36.15(next@16.5.2(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.0.2))
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    transitivePeerDependencies:
+      - '@trpc/client'
+      - '@trpc/server'
+      - drizzle-orm
+      - graphql
+      - graphql-sse
+      - vite
+
   react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -3787,6 +3910,10 @@ snapshots:
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
+
+  superjson@2.2.7:
+    dependencies:
+      copy-anything: 4.1.5
 
   tailwind-merge@3.7.3: {}
 
