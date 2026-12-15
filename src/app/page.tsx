@@ -1,5 +1,5 @@
 import ClientOnly from '@/components/ClientOnly';
-import ErrorBoundary from '@/components/ErrorBoundary';
+import { FateErrorBoundary } from '@/components/providers/FateProvider';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import BalanceSummary from './components/BalanceSummary';
@@ -16,13 +16,13 @@ export default function Home() {
     <div className="grid gap-8">
       <h1>Overview</h1>
 
-      <ErrorBoundary fallback={<p>We could not load your balance.</p>}>
+      <FateErrorBoundary fallback={<p>We could not load your balance.</p>}>
         <ClientOnly fallback={<BalanceSummarySkeleton />}>
           <Suspense fallback={<BalanceSummarySkeleton />}>
             <BalanceSummary />
           </Suspense>
         </ClientOnly>
-      </ErrorBoundary>
+      </FateErrorBoundary>
 
       <section>
         <PotsCard />

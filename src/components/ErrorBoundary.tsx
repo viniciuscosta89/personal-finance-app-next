@@ -6,6 +6,8 @@ type Props = {
   children: ReactNode;
   /** Shown above the "Try again" button when a child throws. */
   fallback?: ReactNode;
+  /** Called when the user clicks "Try again", before re-rendering. */
+  onReset?: () => void;
 };
 
 type State = { error: Error | null };
@@ -23,6 +25,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   reset = () => {
+    this.props.onReset?.();
     this.setState({ error: null });
   };
 
