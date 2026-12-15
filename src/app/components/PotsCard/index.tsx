@@ -1,5 +1,5 @@
 import Button from '@/components/Button';
-import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr';
+import { CaretRightIcon } from '@phosphor-icons/react/ssr';
 import { TipJarIcon } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 

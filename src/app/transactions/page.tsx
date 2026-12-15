@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 export default function Transactions() {
   return (
-    <>
-      <main>Transactions</main>
-    </>
+    <div className="grid gap-8">
+      <h1>Transactions</h1>
+    </div>
   );
 }

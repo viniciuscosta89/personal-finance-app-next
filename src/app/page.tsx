@@ -1,16 +1,28 @@
+import ClientOnly from '@/components/ClientOnly';
+import ErrorBoundary from '@/components/ErrorBoundary';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import BalanceSummary from './components/BalanceSummary';
+import BalanceSummarySkeleton from './components/BalanceSummary/BalanceSummarySkeleton';
 import PotsCard from './components/PotsCard';
-import SimpleCard from './components/SimpleCard';
+
+export const metadata: Metadata = {
+  title: 'Overview | Personal Finance App',
+  description: 'A Frontend Mentor challenge to build a personal finance app.',
+};
 
 export default function Home() {
   return (
     <div className="grid gap-8">
       <h1>Overview</h1>
 
-      <section className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <SimpleCard title="Current Balance" value={483600} isDark />
-        <SimpleCard title="Income" value={381425} />
-        <SimpleCard title="Expenses" value={170050} />
-      </section>
+      <ErrorBoundary fallback={<p>We could not load your balance.</p>}>
+        <ClientOnly fallback={<BalanceSummarySkeleton />}>
+          <Suspense fallback={<BalanceSummarySkeleton />}>
+            <BalanceSummary />
+          </Suspense>
+        </ClientOnly>
+      </ErrorBoundary>
 
       <section>
         <PotsCard />
