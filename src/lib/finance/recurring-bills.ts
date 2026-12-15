@@ -74,6 +74,10 @@ export function billStatus(
   if (paid) {
     return 'paid';
   }
+  // Only compares days of the month: the window does not wrap into the next
+  // month (a bill due on the 2nd is not "due soon" on the 30th). Fine for the
+  // data.json reference date (Aug 19); revisit if the reference date can be
+  // near a month end.
   if (bill.dueDay > refDay && bill.dueDay <= refDay + DUE_SOON_DAYS) {
     return 'due-soon';
   }

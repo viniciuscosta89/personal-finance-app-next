@@ -1,4 +1,4 @@
-import { slugify } from '@/lib/data/normalize';
+import { useId } from 'react';
 import { formatCents } from '@/lib/finance/money';
 
 interface SimpleCardProps {
@@ -9,7 +9,7 @@ interface SimpleCardProps {
 }
 
 const SimpleCard = ({ title, value, isDark = false }: SimpleCardProps) => {
-  const titleId = `card-${slugify(title)}`;
+  const titleId = useId();
   return (
     <article
       aria-labelledby={titleId}

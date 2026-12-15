@@ -86,6 +86,9 @@ test('shows the seeded balance and keeps it after a reload', async ({
   );
   expect(databases).toContain('fate');
 
+  // TODO: once the Pots UI exists, deposit into a pot before reloading and
+  // assert the changed balance. As is, this would also pass if the store
+  // were re-seeded on every load instead of restored from IndexedDB.
   await page.reload();
   await expect(currentBalance).toContainText('$4,836.00');
   expect(errors).toEqual([]);

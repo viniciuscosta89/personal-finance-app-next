@@ -15,8 +15,9 @@
  * - Persistence: `createPersistence` comes from `@nkzw/fate/persistence`, and
  *   the client exposes `client.persistence.ready` (a promise) which resolves
  *   once IndexedDB has been restored. `ensureSeeded` awaits it.
- * - Mutations are called as `client.mutations.pot.deposit({ input })` and
- *   resolve to `{ result, error }`; see `seed.ts`/tests for error handling.
+ * - Mutations are called as `client.mutations.pot.deposit({ input })`. When
+ *   a client resolver throws (including zod input validation), the returned
+ *   promise rejects with that error (see `fate.test.ts`).
  */
 import { createIndexedDBStorage } from '@nkzw/fate-indexeddb';
 import { createPersistence } from '@nkzw/fate/persistence';

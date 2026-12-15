@@ -126,6 +126,57 @@ describe('fate client', () => {
     expect((await readPot(client, 'pot-savings-2'))?.total).toBe(0);
   });
 
+  it('checks budget uniqueness by category, not by id', async () => {
+    const client = createTestFateClient();
+    await ensureSeeded(client);
+
+    await client.mutations.budget.create({
+      input: { category: 'Groceries', maximum: 20000, theme: '#277C78' },
+    });
+    // budget-groceries keeps its id but now belongs to Shopping.
+    await client.mutations.budget.update({
+      input: { id: 'budget-groceries', category: 'Shopping' },
+    });
+
+    await expect(
+      client.mutations.budget.create({
+        input: { category: 'Shopping', maximum: 100, theme: '#277C78' },
+      }),
+    ).rejects.toThrow('There is already a budget for Shopping.');
+
+    // Groceries is free again; its deterministic id is taken, so it's suffixed.
+    await client.mutations.budget.create({
+      input: { category: 'Groceries', maximum: 100, theme: '#277C78' },
+    });
+    const budgets = (await readFinance(client)).budgets.items;
+    expect(budgets.map(({ node }) => node.id)).toEqual(
+      expect.arrayContaining(['budget-groceries', 'budget-groceries-2']),
+    );
+    expect(budgets).toHaveLength(6);
+  });
+
+  it('never re-creates seed records once seeded', async () => {
+    const client = createTestFateClient();
+    await ensureSeeded(client);
+    const savings = seedData.pots[0];
+    await client.mutations.pot.deposit({
+      input: { id: savings.id, amount: 100 },
+    });
+    await client.mutations.pot.delete({ input: { id: savings.id } });
+    await client.mutations.budget.delete({ input: { id: 'budget-bills' } });
+    const balanceBefore = (await readBalance(client)).current;
+
+    // Simulates a SEED_VERSION bump re-running the seed mutation.
+    await client.mutations.app.seed({ input: { data: seedData } });
+
+    expect(await readPot(client, savings.id)).toBeNull();
+    const finance = await readFinance(client);
+    expect(finance.pots.items).toHaveLength(4);
+    expect(finance.budgets.items).toHaveLength(3);
+    expect(finance.transactions.items).toHaveLength(49);
+    expect((await readBalance(client)).current).toBe(balanceBefore);
+  });
+
   it('restores persisted state from IndexedDB without re-seeding', async () => {
     const first = createFateClient();
     await ensureSeeded(first);

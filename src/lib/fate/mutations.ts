@@ -58,9 +58,23 @@ export const defineMutations = (builder: Builder) => ({
   'budget.create': builder.mutation('Budget', {
     input: budgetCreateInput,
     resolve: ({ input, store }) => {
-      const newId = budgetId(input.category);
-      if (store.has('Budget', newId)) {
+      // Budgets keep their id when their category changes, so uniqueness is
+      // checked against the categories of the existing budgets, not the id.
+      const finance = store.get('Finance', FINANCE_ID, ['budgets']);
+      const taken = (finance?.budgets ?? []).some(
+        (ref) =>
+          store.get('Budget', ref.id, ['category'])?.category ===
+          input.category,
+      );
+      if (taken) {
         throw new Error(`There is already a budget for ${input.category}.`);
+      }
+      // The deterministic id may still belong to a budget that was moved to
+      // another category: suffix it like pot ids.
+      const baseId = budgetId(input.category);
+      let newId = baseId;
+      for (let n = 2; store.has('Budget', newId); n++) {
+        newId = `${baseId}-${n}`;
       }
       const budget = store.create('Budget', { id: newId, ...input });
       store.append('Finance', FINANCE_ID, 'budgets', newId);
@@ -188,26 +202,34 @@ export const defineMutations = (builder: Builder) => ({
   }),
 
   /**
-   * Writes the seed into the store. Records that already exist are left
-   * untouched, so running it twice never duplicates anything.
+   * Seeds the store. Records are only written on the first seed
+   * (`Meta.seededAt === null`), so running it again never duplicates data and
+   * never brings back pots/budgets the user deleted.
+   *
+   * When `SEED_VERSION` is bumped, existing stores only get their version
+   * updated: add explicit, targeted migrations in the hook below instead
+   * of re-running the whole seed.
    */
   'app.seed': builder.mutation('Meta', {
     input: seedInput,
     resolve: ({ input: { data }, store }) => {
+      const meta = store.get('Meta', META_ID, ['seededAt', 'version']);
+
+      if (meta?.seededAt) {
+        // Hook for future seed migrations, e.g.
+        // `if ((meta.version ?? 0) < 2) { ...targeted store writes... }`.
+        // There are none yet (SEED_VERSION = 1).
+        return store.update('Meta', META_ID, { version: SEED_VERSION });
+      }
+
       for (const transaction of data.transactions) {
-        if (!store.has('Transaction', transaction.id)) {
-          store.create('Transaction', transaction);
-        }
+        store.create('Transaction', transaction);
       }
       for (const budget of data.budgets) {
-        if (!store.has('Budget', budget.id)) {
-          store.create('Budget', budget);
-        }
+        store.create('Budget', budget);
       }
       for (const pot of data.pots) {
-        if (!store.has('Pot', pot.id)) {
-          store.create('Pot', pot);
-        }
+        store.create('Pot', pot);
       }
       store.append(
         'Finance',
@@ -227,14 +249,9 @@ export const defineMutations = (builder: Builder) => ({
         'pots',
         ...data.pots.map((p) => p.id),
       );
+      const { current, income, expenses } = data.balance;
+      store.patch('Balance', BALANCE_ID, { current, income, expenses });
 
-      const meta = store.get('Meta', META_ID, ['seededAt']);
-      if (!meta?.seededAt) {
-        // Only the first seed sets the balance; later re-seeds (version bumps)
-        // must not undo deposits/withdrawals made by the user.
-        const { current, income, expenses } = data.balance;
-        store.patch('Balance', BALANCE_ID, { current, income, expenses });
-      }
       return store.update('Meta', META_ID, {
         seededAt: new Date().toISOString(),
         version: SEED_VERSION,
