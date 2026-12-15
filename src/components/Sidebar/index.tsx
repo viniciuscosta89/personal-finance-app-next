@@ -12,14 +12,16 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { NAVIGATION_ITEMS } from '@/consts/navigation';
-import { useIsActive } from '@/hooks/use-is-active';
 import { ArrowFatLinesLeftIcon } from '@phosphor-icons/react/ssr';
 import { AnimatePresence, motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 const CustomSidebar = () => {
   const { open, toggleSidebar } = useSidebar();
+  // Read the pathname once: hooks cannot be called inside the `.map` callback.
+  const pathname = usePathname();
 
   const SIDEBAR_WIDTH_ICON = '88px';
 
@@ -86,29 +88,32 @@ const CustomSidebar = () => {
         <SidebarContent>
           <SidebarGroup className="px-0 pr-6 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:pr-0">
             <SidebarMenu className="">
-              {NAVIGATION_ITEMS.map((item) => (
+              {NAVIGATION_ITEMS.map((item) => {
+                const isActive = item.href === pathname;
+                return (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
-                    className={`group relative h-auto rounded-r-lg rounded-l-none px-8 py-4 text-grey-300 before:absolute before:left-0 before:h-full before:w-1 before:transition before:duration-300 before:ease-in-out hover:text-grey-100 before:[*] ${useIsActive(item.href) ? 'bg-white before:bg-green' : 'before:bg-transparent'}`}
-                    isActive={useIsActive(item.href)}
+                    className={`group relative h-auto rounded-r-lg rounded-l-none px-8 py-4 text-grey-300 before:absolute before:left-0 before:h-full before:w-1 before:transition before:duration-300 before:ease-in-out hover:text-grey-100 before:[*] ${isActive ? 'bg-white before:bg-green' : 'before:bg-transparent'}`}
+                    isActive={isActive}
                   >
                     <Link href={item.href}>
                       <item.icon
                         size={24}
                         weight="fill"
-                        className={`transition duration-300 ease-in-out ${useIsActive(item.href) ? 'text-green' : 'text-inherit'}
+                        className={`transition duration-300 ease-in-out ${isActive ? 'text-green' : 'text-inherit'}
                       `}
                       />
                       <span
-                        className={`hidden text-size-3 transition duration-300 ease-in-out md:block ${useIsActive(item.href) ? 'text-grey-900' : 'text-inherit'}`}
+                        className={`hidden text-size-3 transition duration-300 ease-in-out md:block ${isActive ? 'text-grey-900' : 'text-inherit'}`}
                       >
                         {item.label}
                       </span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
+                );
+              })}
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
