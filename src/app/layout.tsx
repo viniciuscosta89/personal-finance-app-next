@@ -32,7 +32,8 @@ export default async function RootLayout({
       <head>
         <link rel="icon" href="/images/favicon-32x32.png" />
       </head>
-      <body className="bg-beige-100">
+      {/* Browser extensions (e.g. Grammarly) inject attributes into <body>; this only silences mismatches on this element's own attributes, not its children. */}
+      <body className="bg-beige-100" suppressHydrationWarning>
         <SidebarProvider
           className="grid grid-rows-[1fr_auto] antialiased lg:grid-cols-[300px_1fr]"
           defaultOpen={defaultOpen}
