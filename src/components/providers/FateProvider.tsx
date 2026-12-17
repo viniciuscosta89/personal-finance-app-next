@@ -7,7 +7,14 @@ import {
   createMemoryFateClient,
 } from '@/lib/fate/client';
 import { ensureSeeded } from '@/lib/fate/seed';
-import { createContext, type ReactNode, use, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 import { FateClient } from 'react-fate';
 
 type Seed = (client: AppFateClient) => Promise<void>;
@@ -20,11 +27,16 @@ export type FateState = {
    * nearest ErrorBoundary instead of suspending forever.
    */
   getReady: (() => Promise<void>) | null;
-  /** Drops a failed attempt so the next `getReady()` tries again. */
+  /** Whether the last restore/seed attempt rejected. */
+  hasFailed: () => boolean;
+};
+
+type FateContextValue = FateState & {
+  /** Starts a fresh attempt after a failure (no-op otherwise). */
   retry: () => void;
 };
 
-const FateStateContext = createContext<FateState | null>(null);
+const FateStateContext = createContext<FateContextValue | null>(null);
 
 /**
  * Builds the readiness state for a client. Seeding starts right away.
@@ -34,42 +46,15 @@ export function createFateState(
   client: AppFateClient,
   seed: Seed = ensureSeeded,
 ): FateState {
-  let ready: Promise<void> | undefined;
   let failed = false;
-
-  const getReady = () => {
-    if (!ready) {
-      const attempt = seed(client);
-      ready = attempt;
-      failed = false;
-      // Marks the failure and avoids an unhandled rejection on pages without
-      // data blocks. `ready` keeps the rejected promise: consumers receive the
-      // error through `use()` and only `retry()` starts a new attempt.
-      attempt.catch((error: unknown) => {
-        if (ready === attempt) {
-          failed = true;
-        }
-        console.error('Failed to load the local data store.', error);
-      });
-    }
-    return ready;
-  };
-
-  const retry = () => {
-    if (!failed) {
-      return;
-    }
-    ready = undefined;
-    failed = false;
-    // If IndexedDB failed to restore, `persistence.ready` stays rejected
-    // until the session is told to retry.
-    if (client.persistence?.getSnapshot().status === 'error') {
-      client.persistence.retry();
-    }
-  };
-
-  void getReady();
-  return { client, getReady, retry };
+  const ready = seed(client);
+  // Marks the failure and avoids an unhandled rejection on pages without
+  // data blocks. Consumers receive the error through `use()`.
+  ready.catch((error: unknown) => {
+    failed = true;
+    console.error('Failed to load the local data store.', error);
+  });
+  return { client, getReady: () => ready, hasFailed: () => failed };
 }
 
 let browserState: FateState | undefined;
@@ -84,16 +69,48 @@ function getBrowserState(): FateState {
   return browserState;
 }
 
-/** Provides an existing fate state (used by `FateProvider` and tests). */
+/**
+ * Replaces a failed browser state with a brand-new client. A failed IndexedDB
+ * restore can't be retried on the same client: its `persistence.ready` stays
+ * rejected and `persistence.retry()` only re-sends pending mutations.
+ */
+function recreateBrowserState(): FateState {
+  browserState?.client.persistence?.dispose();
+  browserState = createFateState(createFateClient());
+  return browserState;
+}
+
+const serverState: FateState = {
+  client: createMemoryFateClient(),
+  getReady: null,
+  hasFailed: () => false,
+};
+
+/**
+ * Provides a fate state. `recreate` builds a replacement state when the user
+ * retries after a failure; without it the failed state is kept.
+ */
 export function FateStateProvider({
-  state,
+  state: initialState,
+  recreate,
   children,
 }: {
   state: FateState;
+  recreate?: () => FateState;
   children: ReactNode;
 }) {
+  const [state, setState] = useState(initialState);
+
+  const retry = useCallback(() => {
+    if (state.hasFailed() && recreate) {
+      setState(recreate());
+    }
+  }, [state, recreate]);
+
+  const value = useMemo(() => ({ ...state, retry }), [state, retry]);
+
   return (
-    <FateStateContext value={state}>
+    <FateStateContext value={value}>
       <FateClient client={state.client}>{children}</FateClient>
     </FateStateContext>
   );
@@ -103,18 +120,20 @@ export function FateStateProvider({
  * Provides the fate client to the page content.
  *
  * It never blocks rendering: the sidebar, titles and other RSC content render
- * on the server as usual. During SSR a throwaway in-memory client satisfies
- * the provider; data blocks are wrapped in `FateErrorBoundary` + `ClientOnly`
- * + `Suspense` and call `useFateReady()` to suspend until IndexedDB is
- * restored and seeded.
+ * on the server as usual. During SSR an in-memory client satisfies the
+ * provider; data blocks are wrapped in `FateErrorBoundary` + `ClientOnly` +
+ * `Suspense` and call `useFateReady()` to suspend until IndexedDB is restored
+ * and seeded.
  */
 export default function FateProvider({ children }: { children: ReactNode }) {
   const [state] = useState<FateState>(() =>
-    typeof window === 'undefined'
-      ? { client: createMemoryFateClient(), getReady: null, retry: () => {} }
-      : getBrowserState(),
+    typeof window === 'undefined' ? serverState : getBrowserState(),
   );
-  return <FateStateProvider state={state}>{children}</FateStateProvider>;
+  return (
+    <FateStateProvider state={state} recreate={recreateBrowserState}>
+      {children}
+    </FateStateProvider>
+  );
 }
 
 /** Suspends until the persisted store is restored and seeded. Client-only. */
@@ -130,7 +149,7 @@ export function useFateReady() {
 
 /**
  * ErrorBoundary for data blocks: "Try again" also restarts a failed
- * restore/seed of the fate store.
+ * restore/seed of the fate store with a fresh client.
  */
 export function FateErrorBoundary({
   children,
@@ -139,9 +158,9 @@ export function FateErrorBoundary({
   children: ReactNode;
   fallback?: ReactNode;
 }) {
-  const state = use(FateStateContext);
+  const retry = use(FateStateContext)?.retry;
   return (
-    <ErrorBoundary fallback={fallback} onReset={state?.retry}>
+    <ErrorBoundary fallback={fallback} onReset={retry}>
       {children}
     </ErrorBoundary>
   );

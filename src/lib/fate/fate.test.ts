@@ -118,12 +118,45 @@ describe('fate client', () => {
     await client.mutations.budget.delete({ input: { id: 'budget-groceries' } });
     expect((await readFinance(client)).budgets.items).toHaveLength(4);
 
+    // Renaming frees the name, but the deterministic id stays taken.
+    await client.mutations.pot.update({
+      input: { id: 'pot-savings', name: 'Rainy Day' },
+    });
     await client.mutations.pot.create({
       input: { name: 'Savings', target: 1000, theme: '#277C78' },
     });
     const pots = (await readFinance(client)).pots.items;
     expect(pots.map(({ node }) => node.id)).toContain('pot-savings-2');
     expect((await readPot(client, 'pot-savings-2'))?.total).toBe(0);
+  });
+
+  it('keeps pot names unique and targets above the saved amount', async () => {
+    const client = createTestFateClient();
+    await ensureSeeded(client);
+
+    await expect(
+      client.mutations.pot.create({
+        input: { name: 'savings', target: 1000, theme: '#277C78' },
+      }),
+    ).rejects.toThrow('There is already a pot named savings.');
+    await expect(
+      client.mutations.pot.update({
+        input: { id: 'pot-savings', name: 'Gift' },
+      }),
+    ).rejects.toThrow('There is already a pot named Gift.');
+
+    // Savings has $159.00 saved.
+    await expect(
+      client.mutations.pot.update({
+        input: { id: 'pot-savings', target: 10000 },
+      }),
+    ).rejects.toThrow('lower than the amount already saved');
+    expect((await readPot(client, 'pot-savings'))?.target).toBe(200000);
+
+    await client.mutations.pot.update({
+      input: { id: 'pot-savings', name: 'Savings', target: 15900 },
+    });
+    expect((await readPot(client, 'pot-savings'))?.target).toBe(15900);
   });
 
   it('checks budget uniqueness by category, not by id', async () => {

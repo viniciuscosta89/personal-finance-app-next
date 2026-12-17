@@ -83,12 +83,12 @@ const Select = ({
   ...props
 }: SelectProps) => {
   return (
-    <FormItem>
+    <FormItem data-cy={id}>
       <FormLabel htmlFor={id} className="text-size-5 font-bold text-grey-500">
         {label}
       </FormLabel>
 
-      <ShadSelect data-cy={id} name={name} {...props}>
+      <ShadSelect name={name} {...props}>
         <FormControl>
           <SelectTrigger className="w-full" data-cy={`${id}-trigger`} id={id}>
             <SelectValue placeholder={placeholder} />

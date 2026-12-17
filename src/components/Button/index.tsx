@@ -1,5 +1,6 @@
 import { type VariantProps, cva } from 'class-variance-authority';
 import type { ComponentProps, ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { Button as ShadButton } from '../ui/button';
 
 interface ButtonProps extends ComponentProps<'button'> {
@@ -35,14 +36,16 @@ const Button = ({
   variant,
   size,
   asChild = false,
+  className,
+  type = 'button',
   ...props
 }: ButtonProps & VariantProps<typeof buttonVariants>) => {
   return (
     <ShadButton
-      className={buttonVariants({ variant, size })}
-      asChild={asChild}
-      type={props.type || 'button'}
       {...props}
+      className={cn(buttonVariants({ variant, size }), className)}
+      asChild={asChild}
+      type={type}
     >
       {children}
     </ShadButton>

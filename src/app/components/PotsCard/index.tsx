@@ -1,7 +1,18 @@
+import ClientOnly from '@/components/ClientOnly';
 import Button from '@/components/Button';
-import { CaretRightIcon } from '@phosphor-icons/react/ssr';
-import { TipJarIcon } from '@phosphor-icons/react/ssr';
+import { FateErrorBoundary } from '@/components/providers/FateProvider';
+import { Skeleton } from '@/components/ui/skeleton';
+import { CaretRightIcon, TipJarIcon } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { Suspense } from 'react';
+import TotalSaved from './TotalSaved';
+
+const TotalSavedSkeleton = () => (
+  <Skeleton
+    aria-label="Loading total saved"
+    className="h-10 w-28 bg-grey-300/40"
+  />
+);
 
 const PotsCard = () => {
   return (
@@ -21,11 +32,15 @@ const PotsCard = () => {
           <TipJarIcon width={40} height={40} className="text-green" />
           <div className="flex flex-col items-center gap-2">
             <span className="text-size-4 text-grey-500">Total Saved</span>
-            <span className="text-size-1 text-grey-900">$850</span>
+            <FateErrorBoundary fallback={<p>Could not load your pots.</p>}>
+              <ClientOnly fallback={<TotalSavedSkeleton />}>
+                <Suspense fallback={<TotalSavedSkeleton />}>
+                  <TotalSaved />
+                </Suspense>
+              </ClientOnly>
+            </FateErrorBoundary>
           </div>
         </div>
-
-        <div className="grid grid-cols-2 grid-rows-2 gap-4">{/* */}</div>
       </div>
     </div>
   );

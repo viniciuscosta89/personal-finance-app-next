@@ -1,7 +1,6 @@
 import MobileMenu from '@/components/MobileMenu';
 import Sidebar from '@/components/Sidebar';
 import FateProvider from '@/components/providers/FateProvider';
-import Transition from '@/components/Transition';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
 import { Public_Sans } from 'next/font/google';
@@ -25,7 +24,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
+  // Open unless the user collapsed it before (no cookie on a first visit).
+  const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
 
   return (
     <html lang="en" className={`${publicSans.variable} antialiased`}>
@@ -41,9 +41,8 @@ export default async function RootLayout({
           <Sidebar />
 
           <main className="px-4 py-6 md:px-10 md:py-8">
-            <Transition>
-              <FateProvider>{children}</FateProvider>
-            </Transition>
+            {/* The enter animation lives in app/template.tsx (re-mounts per navigation). */}
+            <FateProvider>{children}</FateProvider>
           </main>
 
           <MobileMenu />

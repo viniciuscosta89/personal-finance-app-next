@@ -50,6 +50,21 @@ const seedInput = z.object({ data: z.custom<FinanceData>() });
 type Empty = Record<never, never>;
 type Builder = ClientMutationBuilder<Empty, Empty, typeof schema>;
 
+type Store = Parameters<
+  Parameters<Builder['mutation']>[1]['resolve']
+>[0]['store'];
+
+/** Whether another pot (other than `exceptId`) already uses this name. */
+function isPotNameTaken(store: Store, potName: string, exceptId?: string) {
+  const wanted = potName.trim().toLowerCase();
+  const finance = store.get('Finance', FINANCE_ID, ['pots']);
+  return (finance?.pots ?? []).some(
+    (ref) =>
+      ref.id !== exceptId &&
+      store.get('Pot', ref.id, ['name'])?.name?.trim().toLowerCase() === wanted,
+  );
+}
+
 /**
  * Client mutations. Every amount is integer cents. Inputs are validated with
  * zod; invalid input or broken rules throw an `Error` with a clear message.
@@ -125,6 +140,10 @@ export const defineMutations = (builder: Builder) => ({
   'pot.create': builder.mutation('Pot', {
     input: potCreateInput,
     resolve: ({ input, store }) => {
+      if (isPotNameTaken(store, input.name)) {
+        throw new Error(`There is already a pot named ${input.name}.`);
+      }
+      // The deterministic id may still belong to a renamed pot.
       const baseId = potId(input.name);
       let newId = baseId;
       for (let n = 2; store.has('Pot', newId); n++) {
@@ -139,8 +158,17 @@ export const defineMutations = (builder: Builder) => ({
   'pot.update': builder.mutation('Pot', {
     input: potUpdateInput,
     resolve: ({ input: { id: potIdToUpdate, ...patch }, store }) => {
-      if (!store.has('Pot', potIdToUpdate)) {
+      const current = store.get('Pot', potIdToUpdate, ['total']);
+      if (!current) {
         throw new Error('Pot not found.');
+      }
+      if (patch.name && isPotNameTaken(store, patch.name, potIdToUpdate)) {
+        throw new Error(`There is already a pot named ${patch.name}.`);
+      }
+      if (patch.target !== undefined && patch.target < (current.total ?? 0)) {
+        throw new Error(
+          'The target cannot be lower than the amount already saved.',
+        );
       }
       return store.update('Pot', potIdToUpdate, patch);
     },

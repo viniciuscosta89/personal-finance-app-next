@@ -79,6 +79,8 @@ test('shows the seeded balance and keeps it after a reload', async ({
   await expect(page.getByRole('article', { name: 'Expenses' })).toContainText(
     '$1,700.50',
   );
+  // Sum of the seeded pots (159 + 110 + 110 + 10 + 531).
+  await expect(page.getByText('$920.00')).toBeVisible();
 
   // The seed was written to IndexedDB.
   const databases = await page.evaluate(async () =>
